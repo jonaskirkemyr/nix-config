@@ -57,7 +57,16 @@
     };
   };
 
-  home.file.".gnupg/gpg-agent.conf".text = "pinentry-program ${pkgs.pinentry-tty}/bin/pinentry";
+  home.file.".gnupg/gpg-agent.conf".text = "pinentry-program ${pkgs.pinentry-qt}/bin/pinentry-qt";
+
+  # vim-full (below, in home.packages) is already compiled with +clipboard,
+  # but without a vimrc present it auto-sources $VIMRUNTIME/defaults.vim
+  # instead, which sets mouse=a but leaves yank/delete in vim's own register.
+  # unnamedplus routes those through the system clipboard too.
+  home.file.".vimrc".text = ''
+    set mouse=a
+    set clipboard=unnamedplus
+  '';
 
   programs.kitty = {
     enable = true;
