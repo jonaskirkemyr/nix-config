@@ -57,6 +57,16 @@
     };
   };
 
+  # GitHub CLI. Git traffic stays on SSH (the existing key); gh itself still needs
+  # an API token from a one-time `gh auth login` per machine, since the GitHub API
+  # doesn't accept SSH keys. The token lives in ~/.config/gh/hosts.yml (or the
+  # keyring), never in this repo. No credential helper: git never uses HTTPS here.
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = false;
+    settings.git_protocol = "ssh";
+  };
+
   home.file.".gnupg/gpg-agent.conf".text = "pinentry-program ${pkgs.pinentry-qt}/bin/pinentry-qt";
 
   # vim-full (below, in home.packages) is already compiled with +clipboard,
