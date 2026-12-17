@@ -184,7 +184,7 @@
   home.packages = with pkgs; [
     # The exception to "graphical belongs in the image": as a Flatpak it could not
     # see the nix dev shells, direnv or the JDKs they provide.
-    jetbrains.idea
+    intellij-idea # formerly jetbrains.idea, renamed upstream
     claude-code
     vim-full
     gnupg
@@ -202,7 +202,7 @@
   programs.fzf = {
     enable = true;
     defaultCommand = "fd --type f --hidden --exclude .git";
-    fileWidgetCommand = "fd --type f --hidden --exclude .git";
+    fileWidget.command = "fd --type f --hidden --exclude .git";
   };
 
   # `z <part of a path>` jumps to the best match among directories you've been
