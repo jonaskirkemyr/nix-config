@@ -1,0 +1,71 @@
+name: check-nixos-release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 1 * *" # monthly, the 1st at 06:00 UTC — releases land twice a
+      # year (~May and ~November), monthly is often enough to catch one soon
+      # after it ships without being noisy
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare pinned nixpkgs branch against the latest upstream release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          current_ref="$(grep -oP 'nixpkgs\.url = "github:NixOS/nixpkgs/\K[^"]+' flake.nix)"
+          current_ver="${current_ref#nixos-}"
+
+          # Branch names of the form nixos-XX.YY only — excludes nixos-XX.YY-small,
+          # staging-*, backport-*, etc. gh api paginates this for us.
+          latest_ver="$(gh api /repos/NixOS/nixpkgs/branches --paginate --jq '.[].name' \
+            | grep -E '^nixos-[0-9]+\.[0-9]+$' \
+            | sed 's/^nixos-//' \
+            | sort -t. -k1,1n -k2,2n \
+            | tail -1)"
+
+          echo "pinned:  nixos-$current_ver"
+          echo "latest:  nixos-$latest_ver"
+
+          if [[ "$current_ver" == "$latest_ver" ]]; then
+            echo "Already on the latest release branch."
+            exit 0
+          fi
+
+          title="nixpkgs release-XX.XX: nixos-$current_ver -> nixos-$latest_ver available"
+          if gh issue list --state open --search "in:title $title" --json number --jq '.[].number' | grep -q .; then
+            echo "An open issue already tracks this bump."
+            exit 0
+          fi
+
+          # --force makes this idempotent (updates color/description if the label
+          # already exists instead of failing), so issue creation never breaks on
+          # a missing label.
+          gh label create "nix" --color "0075ca" --description "Nix-related" --force
+          gh label create "maintenance" --color "fbca04" --description "Routine upkeep" --force
+
+          # Built with printf rather than a heredoc: a heredoc inside this
+          # indented YAML block would carry that indentation into the body, and
+          # GitHub Markdown renders 4+ leading spaces as a code block.
+          body="$(printf '%s\n' \
+            "A newer NixOS release branch exists upstream: **nixos-$latest_ver** (currently pinned to nixos-$current_ver)." \
+            "" \
+            "This is a deliberate bump, not something to automate — see \`CLAUDE.md\` for the full picture. Checklist:" \
+            "" \
+            "- [ ] \`flake.nix\`: \`nixpkgs.url\` -> \`nixos-$latest_ver\`, \`home-manager.url\` -> \`release-$latest_ver\`" \
+            "- [ ] \`README.md\`: bootstrap command (\`nix run home-manager/release-$latest_ver -- switch ...\`)" \
+            "- [ ] \`nix flake update\`, then \`nix flake check\` and a full \`nix build .#homeConfigurations.<user>.activationPackage\`" \
+            "- [ ] In the sibling **bluebuild** repo: \`files/justfiles/nix.just\`'s \`hm_release\` -> \`release-$latest_ver\` (this is the one place the two repos' version strings have to agree)" \
+            "- [ ] Skim the [NixOS $latest_ver release notes](https://nixos.org/manual/nixos/stable/release-notes) and home-manager's release notes for anything that affects \`home.stateVersion\` (currently frozen — don't bump it as a side effect of this)")"
+
+          gh issue create \
+            --title "$title" \
+            --label "nix,maintenance" \
+            --body "$body"

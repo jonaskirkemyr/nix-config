@@ -1,0 +1,27 @@
+name: update-flake-lock
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 0" # weekly, Sunday 03:00 UTC
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      # Bumps every input (nixpkgs, home-manager, plasma-manager) within whatever
+      # branch flake.nix currently points at. Moving to a new release branch
+      # (e.g. nixos-26.05 -> nixos-26.11) is a deliberate edit to flake.nix, not
+      # something this should do on its own — see check-nixos-release.yml for that.
+      - uses: DeterminateSystems/update-flake-lock@main
+        with:
+          pr-title: "Update flake.lock"
+          pr-labels: |
+            dependencies
+            automated
