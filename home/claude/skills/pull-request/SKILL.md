@@ -28,13 +28,24 @@ when a reviewer would otherwise ask.
 ## Verified
 - Commands run and their result (`npm test`: 49 passed).
 - Manual checks done, with what you observed.
+- Before / after where it applies: the failing test run and the passing one, or output or a screenshot of
+  the behaviour changing.
 
 ## Not verified / needs a human
 What you could not check (UI, external system, production data) and what to look at.
 
+## Merge danger
+**Door:** one-way or two-way. Two-way means a revert undoes it cleanly. One-way means it migrates data,
+publishes an artefact or image, rotates a secret, or changes something outside the repo.
+**Blast radius:** one word for what breaks if it is wrong (nothing, one page, one service, every user, the
+boot of the machine).
+
 ## Notes for the reviewer
 Anything surprising: a deliberate omission, a follow-up issue, a risky area.
 ```
+
+The merge-danger call and the before/after evidence follow the `pr` skill in mattpocock/skills (MIT), which
+in turn credits Dex Horthy's `show-me`.
 Omit a section that has nothing in it. Never claim a check you did not run.
 
 ## Opening

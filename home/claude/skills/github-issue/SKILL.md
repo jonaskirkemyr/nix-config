@@ -45,8 +45,10 @@ outcome: `Login fails with 500 when the email contains a plus sign`, not `Login 
 ## 4. Written for whoever picks it up
 The reader may be another person or a coding agent with no memory of this conversation. Name the files and
 lines, say what you observed and how, separate confirmed facts from guesses, and make acceptance criteria
-something a command or a click-through can check. Do not mark an issue ready for an agent (if the repo has
-such a label) while a question for a human is still open.
+something a command or a click-through can check. If the repository has an `agent-ready` label (check
+`gh label list`), apply it only when the cause is located, the files are named, the acceptance criteria are
+checkable by running something, and no question for a human is still open. Otherwise leave it off and say
+what is missing. Never apply labels that mean an agent is already working on it.
 
 ## 5. Size
 An issue should fit in one pull request made of a few small commits. If the work is larger, make an
