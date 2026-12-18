@@ -46,6 +46,7 @@
           plasma-manager.homeModules.plasma-manager
           ./home/home.nix
           ./home/plasma.nix
+          ./home/claude.nix
         ];
         extraSpecialArgs = { inherit username; };
       };
