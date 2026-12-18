@@ -179,8 +179,13 @@ User-level defaults for every repository live in [`home/claude/`](home/claude) a
 | rule | `security` | no secrets in commits, validate input at the boundary, authorise next to the data |
 | skill | `commit` | split a messy working tree into small conventional commits |
 | skill | `pull-request` | self-review, run checks, write a description that separates *verified* from *not verified* |
-| skill | `fix-bug` | reproduce, pin with a failing test, smallest fix, verify |
 | skill | `github-issue` | learn the repo's issue style, then draft and file an issue someone else (or an agent) can act on |
+| skill | `grilling`, `grill-with-docs` | an interview in rounds, with a recommended answer to each question, until nothing is assumed; `grill-with-docs` also builds `GLOSSARY.md` and ADRs |
+| skill | `tdd`, `diagnosing-bugs` | red-green-refactor at agreed seams; for bugs, a tight red-capable feedback loop before any hypothesis |
+| skill | `domain-modeling`, `codebase-design` | the glossary/ADR discipline, and the deep-module vocabulary `tdd` leans on |
+| skill | `handoff`, `writing-for-agents` | compact a session for the next agent; how to write skills and CLAUDE.md files without bloat |
+
+The last four rows are vendored, unmodified, from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). [`home/claude/vendor/mattpocock-skills/`](home/claude/vendor/mattpocock-skills/README.md) records the commit, the licence and how to update. They call each other by name, so take them as a set.
 
 They are defaults: each one defers to the repository's own CLAUDE.md, issue forms and PR template, so a repo with strong conventions of its own keeps them. `~/.claude/CLAUDE.md` is deliberately not managed here, so another setup (a work machine, say) can own it without a clash; files are linked one by one, so other rules and skills can sit alongside.
 
