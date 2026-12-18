@@ -167,6 +167,25 @@ Changes from the previous standalone config, and why:
 - **`git-lfs` moved from `home.packages` to `programs.git.lfs.enable = true`**, so it also gets the `filter.lfs` git config it needs.
 - **`home.stateVersion` stays at `"24.05"`.** It records which defaults this config was written against, not which release is in use. Changing it can silently alter module behaviour.
 
+## Claude Code rules and skills
+
+User-level defaults for every repository live in [`home/claude/`](home/claude) and are linked into `~/.claude/` by [`home/claude.nix`](home/claude.nix):
+
+| Kind | Name | What it does |
+|---|---|---|
+| rule | `commits` | Conventional Commits, one concern per commit, refactor before behaviour change, never push unasked |
+| rule | `workflow` | plan first, stay scoped, run the project's checks, report honestly |
+| rule | `testing` | a regression test for every bug fix (seen failing first), never weaken a test to get green |
+| rule | `security` | no secrets in commits, validate input at the boundary, authorise next to the data |
+| skill | `commit` | split a messy working tree into small conventional commits |
+| skill | `pull-request` | self-review, run checks, write a description that separates *verified* from *not verified* |
+| skill | `fix-bug` | reproduce, pin with a failing test, smallest fix, verify |
+| skill | `github-issue` | learn the repo's issue style, then draft and file an issue someone else (or an agent) can act on |
+
+They are defaults: each one defers to the repository's own CLAUDE.md, issue forms and PR template, so a repo with strong conventions of its own keeps them. `~/.claude/CLAUDE.md` is deliberately not managed here, so another setup (a work machine, say) can own it without a clash; files are linked one by one, so other rules and skills can sit alongside.
+
+To add one, drop a file in `home/claude/rules/` or `home/claude/skills/<name>/SKILL.md` and run `home-manager switch`. Keep a skill's `description` free of a bare `: ` — it is YAML, and an unquoted colon breaks the frontmatter.
+
 ## Layer 3: per-project environments
 
 The environments themselves live in each project, as a `flake.nix` + `.envrc` — not here. The *starting points* are here, in [`templates/`](templates):
@@ -197,6 +216,22 @@ Three deliberate choices inside the templates:
 - **One input, no `flake-utils`.** It would be a second input to read in every `nix flake update` diff, to save the four lines of `genAttrs` that replace it.
 - **The url is a branch, not a revision.** The project's own `flake.lock` is what pins the toolchain, so two projects created the same day drift independently from then on. `nix flake update` in the project moves it forward.
 - **No `JAVA_HOME`.** openjdk ships a setup hook that exports it (`$out/lib/openjdk`) whenever the shell hasn't already, so setting it in the template would just be a second place to keep in sync. Contrast `DOTNET_ROOT`, which dotnet's hook genuinely doesn't set.
+
+### Extras
+
+Optional add-ons that sit on top of any template, in [`extras/`](extras). Each is a directory with a one-line `description`, an optional `extra.nix` and an optional `files/` tree. Today there is one:
+
+| Extra | Adds |
+|---|---|
+| `containers` | `hadolint`, `dive`, `lazydocker`, a `compose.yaml` stub. No `docker` — the engine is the image's rootless Podman, which a dev shell cannot provide |
+
+```bash
+ujust create-flake java containers           # at project creation
+ujust add-flake-extra containers             # later
+extras/install.sh containers                 # without the image: run from the project directory
+```
+
+How it fits together: every template ships an `extras/default.nix` that merges each `extras/*.nix` beside it into the shell's `packages` and `shellHook`, so installing an extra is copying one file and needs no edit to `flake.nix`. `files/` is copied into the project root. Nothing that already exists is overwritten, and what is added is staged, because Nix ignores untracked files in a git repository.
 
 They live in this repo rather than in the image because a template is the sort of thing you tweak the week after writing it: a change here is a `git pull`, a change in the image is a CI build, an `ujust update` and a reboot.
 

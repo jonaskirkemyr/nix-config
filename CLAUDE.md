@@ -15,6 +15,8 @@ This repo is **layer 2** of a four-layer setup. **Layer 1 is [`bluebuild`](https
 - Layer 3 templates (`templates/*/flake.nix`) pin their own nixpkgs branch independently and are untouched by a nixpkgs bump here — see the README's rationale ("one input, no flake-utils", "url is a branch, not a revision").
 - After bumping `nixpkgs`/`home-manager` refs, run `nix flake update` to refresh `flake.lock`, then `home-manager switch --flake ".#$USER"` (or build with `nix build .#homeConfigurations.$USER.activationPackage` if testing off-machine) to confirm it still evaluates and activates.
 
+- `home/claude/` holds the user-level Claude rules and skills that `home/claude.nix` links into `~/.claude/`. It does not manage `~/.claude/CLAUDE.md`. Edits are plain markdown; see the README section for the list.
+
 ## Automation (`.github/workflows/`)
 
 - `update-flake-lock.yml` — weekly, bumps every input within its current branch and opens a PR. Routine, fully automatic; just review and merge.
