@@ -1,0 +1,9 @@
+# <name in home/claude/skills>  <path under skills/ upstream>
+grilling             productivity/grilling
+grill-with-docs      engineering/grill-with-docs
+domain-modeling      engineering/domain-modeling
+tdd                  engineering/tdd
+codebase-design      engineering/codebase-design
+diagnosing-bugs      engineering/diagnosing-bugs
+handoff              productivity/handoff
+writing-for-agents   productivity/writing-for-agents
