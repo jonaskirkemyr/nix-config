@@ -24,6 +24,7 @@
           #     pkgs.dotnet-sdk_10 pkgs.dotnet-sdk_9
           #   ];
           dotnet = pkgs.dotnet-sdk_10;
+          extras = import ./extras pkgs;
         in
         {
           default = pkgs.mkShell {
@@ -31,7 +32,10 @@
               dotnet
               # pkgs.csharp-ls     # language server, if your editor has none
               # pkgs.netcoredbg    # debugger
-            ];
+            ] ++ extras.packages;
+
+            # Optional extras (extras/*.nix): see extras/default.nix.
+            shellHook = extras.shellHook;
 
             # The SDK's own setup hook sets DOTNET_NOLOGO,
             # DOTNET_CLI_TELEMETRY_OPTOUT and the first-run skips — but not this

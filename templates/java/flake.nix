@@ -12,7 +12,9 @@
         nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
-      devShells = forAllSystems (pkgs: {
+      devShells = forAllSystems (pkgs:
+        let extras = import ./extras pkgs;
+        in {
         default = pkgs.mkShell {
           # JDK 21 is the LTS; `jdk25` is the newer one, `jdk17` the older. Note
           # nixpkgs removes JDKs when they go end-of-life rather than keeping a
@@ -27,7 +29,10 @@
             jdk21
             maven
             gradle
-          ];
+          ] ++ extras.packages;
+
+          # Optional extras (extras/*.nix): see extras/default.nix.
+          shellHook = extras.shellHook;
 
           # No JAVA_HOME here on purpose: openjdk ships a setup hook that exports
           # it (`$out/lib/openjdk`) whenever the shell doesn't already set one, so

@@ -16,7 +16,9 @@
         nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
-      devShells = forAllSystems (pkgs: {
+      devShells = forAllSystems (pkgs:
+        let extras = import ./extras pkgs;
+        in {
         default = pkgs.mkShell {
           # `nodejs_22` is the current LTS line; `nodejs_24` for the newer one.
           # npm ships with it; pnpm does not, hence the second entry.
@@ -28,7 +30,10 @@
             nodejs_22
             pnpm
             # typescript-language-server  # for editors that don't bring their own
-          ];
+          ] ++ extras.packages;
+
+          # Optional extras (extras/*.nix): see extras/default.nix.
+          shellHook = extras.shellHook;
         };
       });
     };

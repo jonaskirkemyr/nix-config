@@ -1,0 +1,1 @@
+Docker-compatible tooling around the OS's rootless Podman: hadolint, dive, lazydocker, compose.yaml

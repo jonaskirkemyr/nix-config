@@ -12,7 +12,9 @@
         nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
-      devShells = forAllSystems (pkgs: {
+      devShells = forAllSystems (pkgs:
+        let extras = import ./extras pkgs;
+        in {
         default = pkgs.mkShell {
           # A JDK is not optional: the `kotlin` package is the compiler and its
           # runner scripts, both of which need a JVM. Pin it explicitly rather
@@ -27,7 +29,10 @@
             gradle
             # ktlint                    # formatter/linter
             # kotlin-language-server    # for editors that don't bring their own
-          ];
+          ] ++ extras.packages;
+
+          # Optional extras (extras/*.nix): see extras/default.nix.
+          shellHook = extras.shellHook;
 
           # JAVA_HOME comes from openjdk's setup hook — see the java template.
         };
