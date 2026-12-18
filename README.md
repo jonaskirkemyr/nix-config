@@ -185,11 +185,13 @@ User-level defaults for every repository live in [`home/claude/`](home/claude) a
 | skill | `domain-modeling`, `codebase-design` | the glossary/ADR discipline, and the deep-module vocabulary `tdd` leans on |
 | skill | `handoff`, `writing-for-agents` | compact a session for the next agent; how to write skills and CLAUDE.md files without bloat |
 
-The last four rows are vendored, unmodified, from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). [`home/claude/vendor/mattpocock-skills/`](home/claude/vendor/mattpocock-skills/README.md) records the commit, the licence and how to update. They call each other by name, so take them as a set.
+The last four rows are vendored, unmodified, from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), pinned to a commit. They call each other by name, so take them as a set.
+
+**How to use them day to day, how to change them, and how to update the vendored ones: [docs/claude.md](docs/claude.md).**
 
 They are defaults: each one defers to the repository's own CLAUDE.md, issue forms and PR template, so a repo with strong conventions of its own keeps them. `~/.claude/CLAUDE.md` is deliberately not managed here, so another setup (a work machine, say) can own it without a clash; files are linked one by one, so other rules and skills can sit alongside.
 
-To add one, drop a file in `home/claude/rules/` or `home/claude/skills/<name>/SKILL.md` and run `home-manager switch`. Keep a skill's `description` free of a bare `: ` — it is YAML, and an unquoted colon breaks the frontmatter.
+To add one, drop a file in `home/claude/rules/` or `home/claude/skills/<name>/SKILL.md`, `git add` it and run `home-manager switch`; the details and the pitfalls are in [docs/claude.md](docs/claude.md).
 
 ## Layer 3: per-project environments
 
