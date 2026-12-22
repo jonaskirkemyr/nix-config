@@ -67,7 +67,14 @@
     settings.git_protocol = "ssh";
   };
 
-  home.file.".gnupg/gpg-agent.conf".text = "pinentry-program ${pkgs.pinentry-qt}/bin/pinentry-qt";
+  # gpg-agent forgets the passphrase 10 minutes after the last use (2 hours at most) by default,
+  # so long unattended jobs that sign commits hit a pinentry nobody answers. Keep it for a
+  # working day: unlock once in the morning.
+  home.file.".gnupg/gpg-agent.conf".text = ''
+    pinentry-program ${pkgs.pinentry-qt}/bin/pinentry-qt
+    default-cache-ttl 28800
+    max-cache-ttl 28800
+  '';
 
   # vim-full (below, in home.packages) is already compiled with +clipboard,
   # but without a vimrc present it auto-sources $VIMRUNTIME/defaults.vim
